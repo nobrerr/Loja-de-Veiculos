@@ -1,0 +1,6 @@
+{
+  "name": "Vértice Motors",
+  "description": "Concessionária boutique de veículos de alto padrão com catálogo interativo, galeria técnica, simulador de financiamento e atendimento personalizado.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
