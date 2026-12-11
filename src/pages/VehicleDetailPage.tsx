@@ -1,5 +1,6 @@
 import {
   ArrowLeft,
+  ArrowUpRight,
   Calendar,
   CarFront,
   Check,
@@ -13,7 +14,7 @@ import {useEffect, useState} from 'react';
 import {FinancingSimulator} from '../components/FinancingSimulator';
 import {VehicleBlueprint} from '../components/VehicleBlueprint';
 import {VehicleCard} from '../components/VehicleCard';
-import {VEHICLES, Vehicle} from '../data/vehicles';
+import {DEALERSHIP_INFO, VEHICLES, Vehicle} from '../data/vehicles';
 import {AppRoute} from '../types/navigation';
 import {
   buildWhatsAppUrl,
@@ -326,10 +327,20 @@ export function VehicleDetailPage({slug, onNavigate}: VehicleDetailPageProps) {
           {/* Actions */}
           <div className="mt-7 space-y-3">
             <a
-              href={whatsappUrl}
+              href={DEALERSHIP_INFO.googleFormsUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="flex w-full items-center justify-center gap-2 bg-zinc-950 px-5 py-3.5 text-sm font-medium text-white transition-colors hover:bg-zinc-800 whitespace-nowrap"
+            >
+              Tenho interesse neste veículo
+              <ArrowUpRight className="h-4 w-4" />
+            </a>
+
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex w-full items-center justify-center gap-2 border border-zinc-950 bg-white px-5 py-3 text-sm font-medium text-zinc-950 transition-colors hover:bg-zinc-100 whitespace-nowrap"
             >
               <MessageCircle className="h-4 w-4" />
               Negociar via WhatsApp
@@ -352,6 +363,10 @@ export function VehicleDetailPage({slug, onNavigate}: VehicleDetailPageProps) {
                 Agendar Visita
               </button>
             </div>
+
+            <p className="pt-1 text-xs leading-relaxed text-zinc-500">
+              Unidade disponível para pronta entrega ou avaliação de outras marcas e modelos sob curadoria.
+            </p>
           </div>
 
           {/* Inline Visit Scheduling Drawer */}

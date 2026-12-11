@@ -1,5 +1,6 @@
 import {RotateCcw, Search} from 'lucide-react';
 import {useMemo, useState} from 'react';
+import {CustomSearchSection} from '../components/CustomSearchSection';
 import {VehicleCard} from '../components/VehicleCard';
 import {ANOS_DISPONIVEIS, MARCAS_DISPONIVEIS, VEHICLES} from '../data/vehicles';
 import {AppRoute} from '../types/navigation';
@@ -309,6 +310,9 @@ export function CatalogPage({initialOffersOnly = false, onNavigate}: CatalogPage
           </button>
         </div>
       )}
+
+      {/* Seção de Curadoria e Busca Personalizada */}
+      <CustomSearchSection />
     </div>
   );
 }

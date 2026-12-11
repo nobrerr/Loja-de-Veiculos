@@ -1,5 +1,6 @@
 import {Menu, X} from 'lucide-react';
 import {useState} from 'react';
+import {DEALERSHIP_INFO} from '../data/vehicles';
 import {AppRoute} from '../types/navigation';
 
 interface HeaderProps {
@@ -39,10 +40,16 @@ export function Header({currentRoute, onNavigate}: HeaderProps) {
           Vértice Motors
         </a>
 
-        {/* Zone 2: 4 concise single-line nav links */}
-        <nav aria-label="Navegação principal" className="hidden md:flex items-center gap-8">
+        {/* Zone 2: 5 concise single-line nav links */}
+        <nav aria-label="Navegação principal" className="hidden md:flex items-center gap-7">
           {navItems.map((item) => {
-            const active = isActive(item.page) && !(item.page === 'about' && currentRoute.page === 'about' && currentRoute.section === 'contato');
+            const active =
+              isActive(item.page) &&
+              !(
+                item.page === 'about' &&
+                currentRoute.page === 'about' &&
+                currentRoute.section === 'contato'
+              );
             return (
               <a
                 key={item.label}
@@ -61,6 +68,14 @@ export function Header({currentRoute, onNavigate}: HeaderProps) {
               </a>
             );
           })}
+          <a
+            href={DEALERSHIP_INFO.googleFormsUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="relative py-1 text-sm font-medium text-zinc-600 transition-colors duration-200 hover:text-zinc-950 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-zinc-950"
+          >
+            Busca personalizada
+          </a>
         </nav>
 
         {/* Zone 3: 1 primary CTA */}
@@ -98,6 +113,15 @@ export function Header({currentRoute, onNavigate}: HeaderProps) {
                 <span>{item.label}</span>
               </button>
             ))}
+            <a
+              href={DEALERSHIP_INFO.googleFormsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => setMobileOpen(false)}
+              className="flex min-h-11 items-center justify-between px-2 py-2.5 text-left text-sm font-medium text-zinc-800 hover:bg-zinc-100"
+            >
+              <span>Busca personalizada</span>
+            </a>
             <button
               type="button"
               onClick={() => handleNav({page: 'about', section: 'contato'})}

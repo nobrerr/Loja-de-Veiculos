@@ -65,6 +65,7 @@ export const DEALERSHIP_INFO = {
   cep: '01442-001',
   horario: 'Segunda a Sexta, 9h às 19h · Sábado, 9h às 14h',
   instagram: '@verticemotors.sp',
+  googleFormsUrl: 'https://forms.gle/MpCkPiT2mQTZc5Ji9',
 };
 
 export const VEHICLES: Vehicle[] = [

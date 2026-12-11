@@ -1,7 +1,7 @@
-import {ArrowRight, MessageCircle} from 'lucide-react';
+import {ArrowRight, ArrowUpRight, MessageCircle} from 'lucide-react';
 import {useState} from 'react';
 import {VehicleCard} from '../components/VehicleCard';
-import {VEHICLES} from '../data/vehicles';
+import {DEALERSHIP_INFO, VEHICLES} from '../data/vehicles';
 import {AppRoute} from '../types/navigation';
 import {buildWhatsAppUrl, formatBRL, formatKm} from '../utils/format';
 
@@ -31,10 +31,10 @@ export function HomePage({onNavigate}: HomePageProps) {
                   Automóveis de coleção com curadoria rigorosa.
                 </h1>
                 <p className="mt-5 max-w-md text-base leading-relaxed text-zinc-300">
-                  Esportivos, blindados e utilitários selecionados com histórico verificado, inspeção técnica completa e consultoria privada.
+                  Atendemos clientes interessados em veículos exclusivos à pronta entrega ou na busca personalizada de outros modelos e marcas sob demanda.
                 </p>
 
-                <div className="mt-8 flex flex-wrap items-center gap-4">
+                <div className="mt-8 flex flex-wrap items-center gap-3.5">
                   <button
                     type="button"
                     onClick={() => onNavigate({page: 'catalog'})}
@@ -43,10 +43,21 @@ export function HomePage({onNavigate}: HomePageProps) {
                     Explorar Catálogo
                     <ArrowRight className="h-4 w-4" />
                   </button>
+                  <a
+                    href={DEALERSHIP_INFO.googleFormsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 border border-zinc-600 px-6 py-3.5 text-sm font-medium text-white transition-colors hover:border-white hover:bg-zinc-900 whitespace-nowrap"
+                  >
+                    Encontre meu veículo
+                    <ArrowUpRight className="h-4 w-4" />
+                  </a>
+                </div>
+                <div className="mt-4">
                   <button
                     type="button"
                     onClick={() => onNavigate({page: 'financing'})}
-                    className="inline-flex items-center border border-zinc-700 px-6 py-3.5 text-sm font-medium text-white transition-colors hover:border-zinc-500 hover:bg-zinc-900 whitespace-nowrap cursor-pointer"
+                    className="text-xs font-medium text-zinc-400 underline-offset-4 transition-colors hover:text-white hover:underline cursor-pointer"
                   >
                     Simular Financiamento
                   </button>
@@ -54,7 +65,7 @@ export function HomePage({onNavigate}: HomePageProps) {
               </div>
 
               {/* Featured Hero Vehicle Quick Callout */}
-              <div className="mt-12 border-t border-zinc-800 pt-6">
+              <div className="mt-10 border-t border-zinc-800 pt-6">
                 <div className="flex items-center justify-between gap-4">
                   <div>
                     <p className="text-xs tracking-wider text-zinc-400 uppercase">
@@ -115,8 +126,8 @@ export function HomePage({onNavigate}: HomePageProps) {
               <p className="mt-1 text-xs text-zinc-400">Histórico documental e revisões verificadas</p>
             </div>
             <div className="py-5 pr-4 lg:px-6">
-              <p className="font-mono text-base font-medium text-white tabular-nums">12 a 60x</p>
-              <p className="mt-1 text-xs text-zinc-400">Linhas de financiamento e consórcio privado</p>
+              <p className="font-mono text-base font-medium text-white tabular-nums">Pronta Entrega & Busca</p>
+              <p className="mt-1 text-xs text-zinc-400">Acervo disponível e captação de outras marcas</p>
             </div>
             <div className="py-5 pl-4">
               <p className="font-mono text-base font-medium text-white tabular-nums">Todo o Brasil</p>
@@ -170,9 +181,9 @@ export function HomePage({onNavigate}: HomePageProps) {
                 Transparência técnica em cada negociação.
               </h2>
               <p className="mt-4 text-base leading-relaxed text-zinc-600">
-                Cada automóvel recebido em nosso showroom passa por perícia estrutural, leitura eletrônica completa e validação documental antes de ser disponibilizado ao mercado.
+                Seja na escolha de um automóvel à pronta entrega em nosso showroom ou na busca personalizada de modelos e marcas fora do acervo atual, cada veículo passa por perícia estrutural e validação documental antes da entrega.
               </p>
-              <div className="mt-8 flex flex-wrap gap-4">
+              <div className="mt-8 flex flex-wrap gap-3.5">
                 <button
                   type="button"
                   onClick={() => onNavigate({page: 'about', section: 'sobre'})}
@@ -180,6 +191,15 @@ export function HomePage({onNavigate}: HomePageProps) {
                 >
                   Conhecer a Empresa
                 </button>
+                <a
+                  href={DEALERSHIP_INFO.googleFormsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 border border-zinc-300 px-6 py-3 text-sm font-medium text-zinc-950 transition-colors hover:border-zinc-950 whitespace-nowrap"
+                >
+                  Solicitar busca personalizada
+                  <ArrowUpRight className="h-4 w-4" />
+                </a>
                 <a
                   href={buildWhatsAppUrl('Olá! Gostaria de agendar uma visita privativa na Vértice Motors.')}
                   target="_blank"

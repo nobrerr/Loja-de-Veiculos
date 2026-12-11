@@ -79,6 +79,16 @@ export function Footer({onNavigate}: FooterProps) {
                   Sobre a Empresa
                 </button>
               </li>
+              <li>
+                <a
+                  href={DEALERSHIP_INFO.googleFormsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-zinc-300 transition-colors hover:text-white"
+                >
+                  Busca Personalizada
+                </a>
+              </li>
             </ul>
           </div>
 
