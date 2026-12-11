@@ -59,17 +59,17 @@ export function VehicleBlueprint({vehicle}: VehicleBlueprintProps) {
   };
 
   return (
-    <div className="flex h-full w-full flex-col justify-between bg-zinc-950 p-6 text-zinc-100 sm:p-8">
+    <div className="flex h-full w-full flex-col justify-between bg-[#101114] p-6 text-[#F5F5F5] sm:p-8">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <p className="text-xs font-medium tracking-widest text-zinc-400 uppercase">
+          <p className="text-xs font-semibold tracking-[0.18em] text-[#C5F542] uppercase">
             Arquitetura & Proporções
           </p>
-          <p className="mt-1 font-display text-lg font-medium text-white">
+          <p className="mt-1 font-display text-xl font-bold text-[#F5F5F5]">
             {vehicle.marca} {vehicle.modelo}
           </p>
         </div>
-        <span className="font-mono text-xs text-zinc-400 tabular-nums">
+        <span className="font-condensed text-lg font-semibold text-[#B4BAC4]">
           {dimensoes.pesoKg.toLocaleString('pt-BR')} kg
         </span>
       </div>
@@ -77,65 +77,65 @@ export function VehicleBlueprint({vehicle}: VehicleBlueprintProps) {
       <div className="my-auto py-4">
         <svg
           viewBox="0 0 490 230"
-          className="mx-auto w-full max-w-lg text-zinc-200"
+          className="mx-auto w-full max-w-lg text-[#F5F5F5]"
           role="img"
           aria-label={`Diagrama dimensional de ${vehicle.marca} ${vehicle.modelo}`}
         >
-          <line x1="40" y1="185" x2="450" y2="185" stroke="#3f3f46" strokeWidth="1" />
-          <line x1="68" y1="60" x2="68" y2="205" stroke="#27272a" strokeDasharray="3 3" />
-          <line x1="420" y1="60" x2="420" y2="205" stroke="#27272a" strokeDasharray="3 3" />
+          <line x1="40" y1="185" x2="450" y2="185" stroke="#20232A" strokeWidth="1.5" />
+          <line x1="68" y1="60" x2="68" y2="205" stroke="#20232A" strokeDasharray="3 3" />
+          <line x1="420" y1="60" x2="420" y2="205" stroke="#20232A" strokeDasharray="3 3" />
 
           {renderSilhouette()}
 
           <circle cx="128" cy="182" r="22" fill="none" stroke="currentColor" strokeWidth="1.5" />
-          <circle cx="128" cy="182" r="10" fill="none" stroke="#71717a" strokeWidth="1" />
+          <circle cx="128" cy="182" r="10" fill="none" stroke="#C5F542" strokeWidth="1.2" />
           <circle cx="338" cy="182" r="22" fill="none" stroke="currentColor" strokeWidth="1.5" />
-          <circle cx="338" cy="182" r="10" fill="none" stroke="#71717a" strokeWidth="1" />
+          <circle cx="338" cy="182" r="10" fill="none" stroke="#B4BAC4" strokeWidth="1.2" />
 
-          <line x1="128" y1="212" x2="338" y2="212" stroke="#a1a1aa" strokeWidth="1" />
-          <line x1="128" y1="206" x2="128" y2="218" stroke="#a1a1aa" strokeWidth="1" />
-          <line x1="338" y1="206" x2="338" y2="218" stroke="#a1a1aa" strokeWidth="1" />
+          <line x1="128" y1="212" x2="338" y2="212" stroke="#C5F542" strokeWidth="1" />
+          <line x1="128" y1="206" x2="128" y2="218" stroke="#C5F542" strokeWidth="1" />
+          <line x1="338" y1="206" x2="338" y2="218" stroke="#C5F542" strokeWidth="1" />
           <text
             x="233"
             y="226"
             textAnchor="middle"
-            fill="#d4d4d8"
-            fontSize="11"
-            fontFamily="JetBrains Mono, monospace"
+            fill="#F5F5F5"
+            fontSize="12"
+            fontFamily="Barlow Condensed, sans-serif"
           >
             Entre-eixos {dimensoes.entreEixosMm} mm
           </text>
 
-          <line x1="68" y1="54" x2="420" y2="54" stroke="#71717a" strokeWidth="1" />
+          <line x1="68" y1="54" x2="420" y2="54" stroke="#B4BAC4" strokeWidth="1" />
           <text
             x="244"
             y="45"
             textAnchor="middle"
-            fill="#a1a1aa"
-            fontSize="11"
-            fontFamily="JetBrains Mono, monospace"
+            fill="#B4BAC4"
+            fontSize="12"
+            fontFamily="Barlow Condensed, sans-serif"
           >
             Comprimento {dimensoes.comprimentoMm} mm
           </text>
         </svg>
       </div>
 
-      <div className="grid grid-cols-3 gap-4 border-t border-zinc-800 pt-4 text-xs">
+      <div className="grid grid-cols-3 gap-4 border-t border-[#20232A] pt-4 text-xs">
         <div>
-          <p className="text-zinc-500">Largura</p>
-          <p className="mt-0.5 font-mono text-sm text-zinc-100 tabular-nums">
+          <p className="text-[#B4BAC4]">Largura</p>
+          <p className="mt-0.5 font-condensed text-base font-semibold text-[#F5F5F5]">
             {dimensoes.larguraMm} mm
           </p>
         </div>
         <div>
-          <p className="text-zinc-500">Altura</p>
-          <p className="mt-0.5 font-mono text-sm text-zinc-100 tabular-nums">
+          <p className="text-[#B4BAC4]">Altura</p>
+          <p className="mt-0.5 font-condensed text-base font-semibold text-[#F5F5F5]">
             {dimensoes.alturaMm} mm
           </p>
         </div>
         <div>
-          <p className="text-zinc-500">Peso</p>
-          <p className="mt-0.5 font-mono text-sm text-zinc-100 tabular-nums">
+          <p className="text-[#B4BAC4]">Peso em marcha</p>
+          <p className="mt-0.5 font-condensed text-base font-semibold text-[#C5F542]">
             {dimensoes.pesoKg.toLocaleString('pt-BR')} kg
           </p>
         </div>

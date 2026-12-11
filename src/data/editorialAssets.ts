@@ -1,0 +1,18 @@
+export const EDITORIAL_ASSETS = {
+  showroom: '/src/assets/images/editorial_modern_showroom_1796949302937.jpg',
+  cockpitCarbon: '/src/assets/images/editorial_cockpit_carbon_1796949304483.jpg',
+  luxuryLeather: '/src/assets/images/editorial_luxury_leather_1796949303522.jpg',
+  trackSilhouette: '/src/assets/images/editorial_track_silhouette_1796949305125.jpg',
+  porscheGt3: '/src/assets/images/hero_porsche_gt3_1796943631715.jpg',
+  ferrariSf90: '/src/assets/images/car_ferrari_sf90_1796948642364.jpg',
+  lamborghiniRevuelto: '/src/assets/images/car_lamborghini_revuelto_1796948642728.jpg',
+  rollsRoyceSpectre: '/src/assets/images/car_rolls_royce_spectre_1796948642499.jpg',
+  bentleyContinental: '/src/assets/images/car_bentley_continental_1796948643203.jpg',
+  mclaren750s: '/src/assets/images/car_mclaren_750s_1796948644150.jpg',
+  astonDb12: '/src/assets/images/car_aston_martin_db12_1796948644164.jpg',
+  rangeRover: '/src/assets/images/car_range_rover_1796943634529.jpg',
+  audiEtron: '/src/assets/images/car_audi_rs_etron_1796943633593.jpg',
+  amgGt: '/src/assets/images/car_mercedes_amg_gt_1796943632233.jpg',
+  bmwM3: '/src/assets/images/car_bmw_m3_1796943632295.jpg',
+  g63: '/src/assets/images/car_mercedes_g63_1796943633385.jpg',
+} as const;

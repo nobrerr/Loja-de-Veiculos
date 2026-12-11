@@ -1,8 +1,10 @@
 import {ArrowRight, ArrowUpRight, Heart, Scale, Trash2} from 'lucide-react';
 import {VehicleCard} from '../components/VehicleCard';
+import {EDITORIAL_ASSETS} from '../data/editorialAssets';
 import {DEALERSHIP_INFO, VEHICLES} from '../data/vehicles';
 import {AppRoute} from '../types/navigation';
 import {trackEvent} from '../utils/analytics';
+import {formatBRL} from '../utils/format';
 
 interface GaragePageProps {
   favoriteIds: string[];
@@ -26,113 +28,159 @@ export function GaragePage({
   onNavigate,
 }: GaragePageProps) {
   const savedVehicles = VEHICLES.filter((v) => favoriteIds.includes(v.id));
+  const totalGarageValue = savedVehicles.reduce((acc, v) => acc + v.preco, 0);
 
   return (
-    <div className="mx-auto max-w-[1360px] px-4 py-12 sm:px-8 lg:py-16">
-      <div className="border-b border-zinc-200 pb-8">
-        <p className="text-xs font-medium tracking-[0.2em] text-zinc-500 uppercase">
-          Seleção Pessoal
-        </p>
-        <div className="mt-2 flex flex-col justify-between gap-4 md:flex-row md:items-end">
-          <div>
-            <h1 className="font-display text-4xl font-semibold tracking-tight text-zinc-950 sm:text-5xl">
-              Minha Garagem
-            </h1>
-            <p className="mt-2 text-sm text-zinc-600">
-              Seus automóveis favoritos ficam salvos localmente neste navegador, sem necessidade de cadastro.
-            </p>
+    <div className="bg-[#F5F5F5] text-[#101114]">
+      {/* Dark Digital Garage Dashboard Header */}
+      <section className="bg-[#101114] text-[#F5F5F5]">
+        <div className="mx-auto max-w-[1440px] px-4 py-12 sm:px-8 lg:py-16">
+          <div className="grid grid-cols-1 items-end gap-8 lg:grid-cols-12">
+            <div className="lg:col-span-7">
+              <p className="text-xs font-semibold tracking-[0.22em] text-[#C5F542] uppercase">
+                Coleção Privada do Usuário
+              </p>
+              <h1 className="mt-2 font-display text-4xl font-bold tracking-tight text-[#F5F5F5] sm:text-6xl">
+                Minha Garagem Digital
+              </h1>
+              <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#B4BAC4]">
+                Sua seleção particular salva automaticamente neste dispositivo para revisitar configurações, simular condições e comparar modelos lado a lado.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-2 gap-px border border-[#20232A] bg-[#20232A] lg:col-span-5">
+              <div className="bg-[#20232A] p-5">
+                <p className="text-[11px] font-semibold tracking-wider text-[#B4BAC4] uppercase">
+                  Exemplares Salvos
+                </p>
+                <p className="mt-1 font-condensed text-4xl font-bold text-[#C5F542]">
+                  {String(savedVehicles.length).padStart(2, '0')}
+                </p>
+              </div>
+              <div className="bg-[#20232A] p-5">
+                <p className="text-[11px] font-semibold tracking-wider text-[#B4BAC4] uppercase">
+                  Soma Estimada
+                </p>
+                <p className="mt-1 font-condensed text-2xl font-bold text-[#F5F5F5] sm:text-3xl">
+                  {savedVehicles.length > 0 ? formatBRL(totalGarageValue) : 'R$ 0'}
+                </p>
+              </div>
+            </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            {compareCount > 0 && (
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-[#20232A] pt-6">
+            <div className="flex flex-wrap gap-3">
+              {compareCount > 0 && (
+                <button
+                  type="button"
+                  onClick={() => onNavigate({page: 'compare'})}
+                  className="inline-flex items-center gap-2 bg-[#C5F542] px-5 py-2.5 text-xs font-bold tracking-wider text-[#101114] uppercase cursor-pointer"
+                >
+                  <Scale className="h-3.5 w-3.5" />
+                  Comparar Selecionados ({compareCount}/3)
+                </button>
+              )}
               <button
                 type="button"
-                onClick={() => onNavigate({page: 'compare'})}
-                className="inline-flex items-center gap-2 border border-zinc-950 bg-zinc-950 px-4 py-2.5 text-xs font-medium text-white transition-colors hover:bg-zinc-800 whitespace-nowrap cursor-pointer"
+                onClick={() => onNavigate({page: 'catalog'})}
+                className="inline-flex items-center gap-2 border border-[#B4BAC4]/45 px-5 py-2.5 text-xs font-semibold tracking-wider text-[#F5F5F5] uppercase hover:border-[#F5F5F5] cursor-pointer"
               >
-                <Scale className="h-3.5 w-3.5 text-zinc-300" />
-                Abrir Comparador ({compareCount}/3)
+                Adicionar mais veículos
               </button>
-            )}
+            </div>
+
             {savedVehicles.length > 0 && (
               <button
                 type="button"
                 onClick={onClearFavorites}
-                className="inline-flex items-center gap-1.5 border border-zinc-300 bg-white px-4 py-2.5 text-xs font-medium text-zinc-700 transition-colors hover:border-zinc-950 hover:text-zinc-950 whitespace-nowrap cursor-pointer"
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#B4BAC4] transition-colors hover:text-[#F5F5F5] cursor-pointer"
               >
                 <Trash2 className="h-3.5 w-3.5" />
-                Limpar Garagem
+                Esvaziar garagem
               </button>
             )}
           </div>
         </div>
-      </div>
+      </section>
 
-      {savedVehicles.length > 0 ? (
-        <>
-          <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-8">
-            {savedVehicles.map((vehicle) => (
-              <VehicleCard
-                key={vehicle.id}
-                vehicle={vehicle}
-                onSelect={(slug) => onNavigate({page: 'vehicle', slug})}
-                isFavorite={isFavorite(vehicle.id)}
-                onToggleFavorite={onToggleFavorite}
-                isCompared={isCompared(vehicle.id)}
-                onToggleCompare={onToggleCompare}
-              />
-            ))}
-          </div>
-
-          <div className="mt-12 flex flex-col items-start justify-between gap-4 border border-zinc-200 bg-white p-6 sm:flex-row sm:items-center sm:p-8">
-            <div>
-              <h2 className="font-display text-2xl font-semibold text-zinc-950">
-                Deseja receber dossiê ou buscar outra configuração?
-              </h2>
-              <p className="mt-1 text-sm text-zinc-600">
-                Nossa equipe atende pedidos para unidades à pronta entrega ou busca personalizada de outros modelos e marcas. Caso o modelo não conste na lista do formulário, selecione a opção de outro modelo.
-              </p>
+      <div className="mx-auto max-w-[1440px] px-4 py-12 sm:px-8 lg:py-16">
+        {savedVehicles.length > 0 ? (
+          <>
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {savedVehicles.map((vehicle) => (
+                <VehicleCard
+                  key={vehicle.id}
+                  vehicle={vehicle}
+                  onSelect={(slug) => onNavigate({page: 'vehicle', slug})}
+                  isFavorite={isFavorite(vehicle.id)}
+                  onToggleFavorite={onToggleFavorite}
+                  isCompared={isCompared(vehicle.id)}
+                  onToggleCompare={onToggleCompare}
+                />
+              ))}
             </div>
-            <a
-              href={DEALERSHIP_INFO.googleFormsUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => trackEvent('click_interest_form', {origin: 'minha_garagem'})}
-              className="inline-flex items-center gap-2 bg-zinc-950 px-6 py-3 text-xs font-medium text-white transition-colors hover:bg-zinc-800 whitespace-nowrap"
-            >
-              Solicitar busca personalizada
-              <ArrowUpRight className="h-4 w-4 text-zinc-300" />
-            </a>
+
+            <div className="mt-14 grid grid-cols-1 items-center gap-8 border border-[#20232A] bg-[#101114] p-8 text-[#F5F5F5] lg:grid-cols-12">
+              <div className="lg:col-span-8">
+                <h2 className="font-display text-2xl font-bold sm:text-3xl">
+                  Deseja dossiê técnico ou busca personalizada para outro modelo?
+                </h2>
+                <p className="mt-2 text-sm leading-relaxed text-[#B4BAC4]">
+                  Atendemos pedidos para unidades à pronta entrega e curadoria sob medida. No Google Forms, selecione outro modelo caso a opção desejada ainda não conste na lista.
+                </p>
+              </div>
+              <div className="lg:col-span-4 lg:text-right">
+                <a
+                  href={DEALERSHIP_INFO.googleFormsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => trackEvent('click_interest_form', {origin: 'minha_garagem'})}
+                  className="inline-flex items-center gap-2 bg-[#C5F542] px-6 py-3.5 text-xs font-bold tracking-wider text-[#101114] uppercase hover:bg-[#d7fb6d] whitespace-nowrap"
+                >
+                  Solicitar busca personalizada
+                  <ArrowUpRight className="h-4 w-4" />
+                </a>
+              </div>
+            </div>
+          </>
+        ) : (
+          <div className="grid grid-cols-1 items-center border border-[#B4BAC4]/50 bg-white lg:grid-cols-12">
+            <div className="aspect-[16/10] bg-[#101114] lg:col-span-6 lg:aspect-auto lg:h-full">
+              <img
+                src={EDITORIAL_ASSETS.cockpitCarbon}
+                alt="Cockpit esportivo em Alcantara e carbono"
+                className="h-full w-full object-cover"
+              />
+            </div>
+            <div className="p-8 sm:p-12 lg:col-span-6">
+              <Heart className="h-7 w-7 text-[#101114]" />
+              <h2 className="mt-4 font-display text-3xl font-bold text-[#101114]">
+                Sua garagem está aguardando o primeiro exemplar.
+              </h2>
+              <p className="mt-3 text-sm leading-relaxed text-[#20232A]/80">
+                Navegue pelo catálogo ou utilize a consulta interativa para salvar modelos favoritos, acompanhar valores e enviar combinações para o comparador visual.
+              </p>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <button
+                  type="button"
+                  onClick={() => onNavigate({page: 'catalog'})}
+                  className="inline-flex items-center gap-2 bg-[#101114] px-6 py-3.5 text-xs font-bold tracking-wider text-[#C5F542] uppercase cursor-pointer"
+                >
+                  Explorar Catálogo
+                  <ArrowRight className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onNavigate({page: 'consultant'})}
+                  className="inline-flex items-center gap-2 border border-[#101114] px-6 py-3.5 text-xs font-semibold tracking-wider text-[#101114] uppercase hover:bg-[#101114] hover:text-[#F5F5F5] cursor-pointer"
+                >
+                  Descubra seu estilo
+                </button>
+              </div>
+            </div>
           </div>
-        </>
-      ) : (
-        <div className="mt-12 border border-zinc-200 bg-white px-6 py-16 text-center sm:py-20">
-          <Heart className="mx-auto h-8 w-8 text-zinc-400" />
-          <h2 className="mt-4 font-display text-2xl font-semibold text-zinc-950">
-            Sua garagem está vazia no momento.
-          </h2>
-          <p className="mx-auto mt-2 max-w-md text-sm text-zinc-600">
-            Explore nosso catálogo ou utilize o Consultor Automotivo para salvar seus modelos preferidos e compará-los lado a lado.
-          </p>
-          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
-            <button
-              type="button"
-              onClick={() => onNavigate({page: 'catalog'})}
-              className="inline-flex items-center gap-2 bg-zinc-950 px-6 py-3 text-xs font-medium text-white transition-colors hover:bg-zinc-800 whitespace-nowrap cursor-pointer"
-            >
-              Explorar Catálogo
-              <ArrowRight className="h-3.5 w-3.5" />
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate({page: 'consultant'})}
-              className="inline-flex items-center gap-2 border border-zinc-300 bg-white px-6 py-3 text-xs font-medium text-zinc-950 transition-colors hover:border-zinc-950 whitespace-nowrap cursor-pointer"
-            >
-              Consultar Recomendações
-            </button>
-          </div>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }

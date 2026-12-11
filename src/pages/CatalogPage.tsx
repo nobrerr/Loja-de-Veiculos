@@ -1,4 +1,4 @@
-import {RotateCcw, Scale, Search} from 'lucide-react';
+import {LayoutGrid, List, RotateCcw, Scale, Search, SlidersHorizontal, X} from 'lucide-react';
 import {useEffect, useMemo, useState} from 'react';
 import {CustomSearchSection} from '../components/CustomSearchSection';
 import {VehicleCard} from '../components/VehicleCard';
@@ -60,6 +60,8 @@ export function CatalogPage({
   const [maxPrice, setMaxPrice] = useState<number>(MAX_PRICE_CEILING);
   const [offersOnly, setOffersOnly] = useState<boolean>(initialOffersOnly);
   const [sortBy, setSortBy] = useState<SortOption>('destaque');
+  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [visibleCount, setVisibleCount] = useState<number>(PAGE_BATCH_SIZE);
 
   useEffect(() => {
@@ -185,7 +187,6 @@ export function CatalogPage({
     sortBy,
   ]);
 
-  // Reset progressive batch pagination when any filter/sort changes
   useEffect(() => {
     setVisibleCount(PAGE_BATCH_SIZE);
   }, [
@@ -221,374 +222,489 @@ export function CatalogPage({
     maxPrice < MAX_PRICE_CEILING ||
     offersOnly;
 
-  return (
-    <div className="mx-auto max-w-[1440px] px-4 py-12 sm:px-8 lg:py-16">
-      {/* Page Header */}
-      <div className="border-b border-zinc-200 pb-8">
-        <p className="text-xs font-medium tracking-[0.2em] text-zinc-500 uppercase">
-          Acervo Multimarcas · Pronta Entrega & Curadoria
-        </p>
-        <div className="mt-2 flex flex-col justify-between gap-4 md:flex-row md:items-end">
-          <div>
-            <h1 className="font-display text-4xl font-semibold tracking-tight text-zinc-950 sm:text-5xl">
-              Catálogo de Veículos
-            </h1>
-            <p className="mt-2 max-w-2xl text-sm text-zinc-600">
-              Explore {VEHICLES.length} exemplares entre unidades à pronta entrega e modelos demonstrativos de vitrine (valores, quilometragem e disponibilidade exibidos para fins ilustrativos).
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-4">
-            {compareCount > 0 && (
-              <button
-                type="button"
-                onClick={() => onNavigate({page: 'compare'})}
-                className="inline-flex items-center gap-2 bg-zinc-950 px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-zinc-800 whitespace-nowrap cursor-pointer"
-              >
-                <Scale className="h-3.5 w-3.5 text-zinc-300" />
-                Comparar ({compareCount}/3)
-              </button>
-            )}
-            <p className="text-sm text-zinc-600 tabular-nums">
-              Exibindo <span className="font-semibold text-zinc-950">{visibleVehicles.length}</span> de{' '}
-              <span className="font-semibold text-zinc-950">{filteredVehicles.length}</span> veículos
-            </p>
-          </div>
+  const filterSidebarContent = (
+    <div className="space-y-5">
+      {/* Smart Search */}
+      <div>
+        <label
+          htmlFor="filter-search"
+          className="block text-[11px] font-semibold tracking-wider text-[#20232A]/75 uppercase"
+        >
+          Pesquisa inteligente
+        </label>
+        <div className="relative mt-1.5">
+          <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#20232A]/45" />
+          <input
+            id="filter-search"
+            type="text"
+            value={searchQuery}
+            onChange={(e) => {
+              const val = e.target.value;
+              setSearchQuery(val);
+              if (val.trim().length >= 3) {
+                trackEvent('search_catalog', {search_term: val.trim()});
+              }
+            }}
+            placeholder="V12, blindado, SF90, Porsche..."
+            className="w-full border border-[#B4BAC4] bg-[#F5F5F5] py-2.5 pr-3 pl-9 text-sm text-[#101114] placeholder:text-[#20232A]/45 focus:border-[#101114] focus:bg-white focus:outline-none"
+          />
         </div>
       </div>
 
-      {/* Category Quick Bar */}
-      <div className="mt-6 flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          onClick={() => setSelectedCategory('todas')}
-          className={`px-3.5 py-2 text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
-            selectedCategory === 'todas'
-              ? 'bg-zinc-950 text-white'
-              : 'border border-zinc-200 bg-white text-zinc-700 hover:border-zinc-950'
-          }`}
-        >
-          Todas
-        </button>
-        {CATEGORY_SHOWCASE.map((cat) => (
+      {/* Category */}
+      <div>
+        <span className="block text-[11px] font-semibold tracking-wider text-[#20232A]/75 uppercase">
+          Categoria
+        </span>
+        <div className="mt-2 grid grid-cols-1 gap-1">
           <button
-            key={cat.slug}
             type="button"
-            onClick={() => {
-              setSelectedCategory(cat.slug);
-              trackEvent('filter_category', {category: cat.slug, origin: 'catalogo'});
-            }}
-            className={`px-3.5 py-2 text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
-              selectedCategory === cat.slug
-                ? 'bg-zinc-950 text-white'
-                : 'border border-zinc-200 bg-white text-zinc-700 hover:border-zinc-950'
+            onClick={() => setSelectedCategory('todas')}
+            className={`flex items-center justify-between px-3 py-2 text-left text-xs font-semibold transition-colors cursor-pointer ${
+              selectedCategory === 'todas'
+                ? 'bg-[#101114] text-[#C5F542]'
+                : 'bg-[#F5F5F5] text-[#101114] hover:bg-[#20232A]/10'
             }`}
           >
-            {cat.titulo}
+            <span>Todas as categorias</span>
+            <span className="font-condensed text-sm">{VEHICLES.length}</span>
           </button>
-        ))}
+          {CATEGORY_SHOWCASE.map((cat) => {
+            const count = VEHICLES.filter((v) =>
+              v.categoriasNavegacao.includes(cat.slug)
+            ).length;
+            const active = selectedCategory === cat.slug;
+            return (
+              <button
+                key={cat.slug}
+                type="button"
+                onClick={() => {
+                  setSelectedCategory(cat.slug);
+                  trackEvent('filter_category', {category: cat.slug, origin: 'catalogo'});
+                }}
+                className={`flex items-center justify-between px-3 py-2 text-left text-xs font-semibold transition-colors cursor-pointer ${
+                  active
+                    ? 'bg-[#101114] text-[#C5F542]'
+                    : 'bg-[#F5F5F5] text-[#101114] hover:bg-[#20232A]/10'
+                }`}
+              >
+                <span>{cat.titulo}</span>
+                <span className="font-condensed text-sm">{count}</span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
-      {/* Interactive Filters Bar */}
-      <section
-        aria-label="Filtros do catálogo"
-        className="mt-5 border border-zinc-200 bg-white p-5 sm:p-6"
-      >
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-12">
-          {/* Smart Search */}
-          <div className="sm:col-span-2 lg:col-span-4">
-            <label
-              htmlFor="filter-search"
-              className="block text-xs font-medium tracking-wider text-zinc-600 uppercase"
-            >
-              Pesquisa inteligente
-            </label>
-            <div className="relative mt-1.5">
-              <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-zinc-400" />
-              <input
-                id="filter-search"
-                type="text"
-                value={searchQuery}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  setSearchQuery(val);
-                  if (val.trim().length >= 3) {
-                    trackEvent('search_catalog', {search_term: val.trim()});
-                  }
-                }}
-                placeholder="Ex.: V12, blindado, carbono, SF90, Porsche..."
-                className="w-full border border-zinc-300 bg-white py-2.5 pr-3 pl-9 text-sm text-zinc-950 placeholder:text-zinc-400 focus:border-zinc-950 focus:outline-none"
-              />
-            </div>
-          </div>
+      {/* Marca */}
+      <div>
+        <label
+          htmlFor="filter-marca"
+          className="block text-[11px] font-semibold tracking-wider text-[#20232A]/75 uppercase"
+        >
+          Marca
+        </label>
+        <select
+          id="filter-marca"
+          value={selectedMarca}
+          onChange={(e) => handleMarcaChange(e.target.value)}
+          className="mt-1.5 w-full border border-[#B4BAC4] bg-[#F5F5F5] px-3 py-2.5 text-sm font-medium text-[#101114] focus:border-[#101114] focus:outline-none"
+        >
+          <option value="todas">Todas ({MARCAS_DISPONIVEIS.length})</option>
+          {MARCAS_DISPONIVEIS.map((marca) => (
+            <option key={marca} value={marca}>
+              {marca}
+            </option>
+          ))}
+        </select>
+      </div>
 
-          {/* Marca */}
-          <div className="lg:col-span-2">
-            <label
-              htmlFor="filter-marca"
-              className="block text-xs font-medium tracking-wider text-zinc-600 uppercase"
-            >
-              Marca
-            </label>
-            <select
-              id="filter-marca"
-              value={selectedMarca}
-              onChange={(e) => handleMarcaChange(e.target.value)}
-              className="mt-1.5 w-full border border-zinc-300 bg-white px-3 py-2.5 text-sm text-zinc-950 focus:border-zinc-950 focus:outline-none"
-            >
-              <option value="todas">Todas ({MARCAS_DISPONIVEIS.length})</option>
-              {MARCAS_DISPONIVEIS.map((marca) => (
-                <option key={marca} value={marca}>
-                  {marca}
-                </option>
-              ))}
-            </select>
-          </div>
+      {/* Modelo */}
+      <div>
+        <label
+          htmlFor="filter-modelo"
+          className="block text-[11px] font-semibold tracking-wider text-[#20232A]/75 uppercase"
+        >
+          Modelo
+        </label>
+        <select
+          id="filter-modelo"
+          value={selectedModelo}
+          onChange={(e) => setSelectedModelo(e.target.value)}
+          className="mt-1.5 w-full border border-[#B4BAC4] bg-[#F5F5F5] px-3 py-2.5 text-sm font-medium text-[#101114] focus:border-[#101114] focus:outline-none"
+        >
+          <option value="todos">Todos os modelos</option>
+          {modelosDisponiveis.map((modelo) => (
+            <option key={modelo} value={modelo}>
+              {modelo}
+            </option>
+          ))}
+        </select>
+      </div>
 
-          {/* Modelo */}
-          <div className="lg:col-span-2">
-            <label
-              htmlFor="filter-modelo"
-              className="block text-xs font-medium tracking-wider text-zinc-600 uppercase"
-            >
-              Modelo
-            </label>
-            <select
-              id="filter-modelo"
-              value={selectedModelo}
-              onChange={(e) => setSelectedModelo(e.target.value)}
-              className="mt-1.5 w-full border border-zinc-300 bg-white px-3 py-2.5 text-sm text-zinc-950 focus:border-zinc-950 focus:outline-none"
-            >
-              <option value="todos">Todos os modelos</option>
-              {modelosDisponiveis.map((modelo) => (
-                <option key={modelo} value={modelo}>
-                  {modelo}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {/* Ano */}
-          <div className="lg:col-span-2">
-            <label
-              htmlFor="filter-ano"
-              className="block text-xs font-medium tracking-wider text-zinc-600 uppercase"
-            >
-              Ano
-            </label>
-            <select
-              id="filter-ano"
-              value={selectedAno}
-              onChange={(e) => setSelectedAno(e.target.value)}
-              className="mt-1.5 w-full border border-zinc-300 bg-white px-3 py-2.5 text-sm text-zinc-950 focus:border-zinc-950 focus:outline-none"
-            >
-              <option value="todos">Todos os anos</option>
-              {ANOS_DISPONIVEIS.map((ano) => (
-                <option key={ano} value={String(ano)}>
-                  {ano}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {/* Quilometragem */}
-          <div className="lg:col-span-2">
-            <label
-              htmlFor="filter-km"
-              className="block text-xs font-medium tracking-wider text-zinc-600 uppercase"
-            >
-              Quilometragem
-            </label>
-            <select
-              id="filter-km"
-              value={maxKm}
-              onChange={(e) => setMaxKm(e.target.value)}
-              className="mt-1.5 w-full border border-zinc-300 bg-white px-3 py-2.5 text-sm text-zinc-950 focus:border-zinc-950 focus:outline-none"
-            >
-              <option value="todas">Qualquer km</option>
-              <option value="0">0 km (Zero)</option>
-              <option value="2000">Até 2.000 km</option>
-              <option value="5000">Até 5.000 km</option>
-              <option value="10000">Até 10.000 km</option>
-            </select>
-          </div>
-
-          {/* Combustível */}
-          <div className="lg:col-span-3">
-            <label
-              htmlFor="filter-fuel"
-              className="block text-xs font-medium tracking-wider text-zinc-600 uppercase"
-            >
-              Propulsão / Combustível
-            </label>
-            <select
-              id="filter-fuel"
-              value={selectedFuel}
-              onChange={(e) => setSelectedFuel(e.target.value as 'todos' | FuelFilterType)}
-              className="mt-1.5 w-full border border-zinc-300 bg-white px-3 py-2.5 text-sm text-zinc-950 focus:border-zinc-950 focus:outline-none"
-            >
-              <option value="todos">Todos</option>
-              <option value="Gasolina">Gasolina</option>
-              <option value="Híbrido">Híbrido</option>
-              <option value="Elétrico">Elétrico</option>
-            </select>
-          </div>
-
-          {/* Blindagem */}
-          <div className="lg:col-span-3">
-            <label
-              htmlFor="filter-armor"
-              className="block text-xs font-medium tracking-wider text-zinc-600 uppercase"
-            >
-              Blindagem
-            </label>
-            <select
-              id="filter-armor"
-              value={selectedArmor}
-              onChange={(e) => setSelectedArmor(e.target.value as ArmorFilter)}
-              className="mt-1.5 w-full border border-zinc-300 bg-white px-3 py-2.5 text-sm text-zinc-950 focus:border-zinc-950 focus:outline-none"
-            >
-              <option value="todos">Indiferente</option>
-              <option value="blindado">Blindado Nível III-A</option>
-              <option value="sem-blindagem">Sem blindagem</option>
-            </select>
-          </div>
-
-          {/* Preço Máximo */}
-          <div className="sm:col-span-2 lg:col-span-6">
-            <div className="flex items-center justify-between text-xs">
-              <label
-                htmlFor="filter-preco"
-                className="font-medium tracking-wider text-zinc-600 uppercase"
-              >
-                Preço máximo
-              </label>
-              <span className="font-mono font-medium text-zinc-950 tabular-nums">
-                {maxPrice >= MAX_PRICE_CEILING ? 'Sem limite (até R$ 8,5 mi+)' : formatBRL(maxPrice)}
-              </span>
-            </div>
-            <input
-              id="filter-preco"
-              type="range"
-              min={800000}
-              max={MAX_PRICE_CEILING}
-              step={250000}
-              value={maxPrice}
-              onChange={(e) => setMaxPrice(Number(e.target.value))}
-              className="monolith-range mt-4 w-full"
-            />
-          </div>
+      {/* Ano & Km */}
+      <div className="grid grid-cols-2 gap-3">
+        <div>
+          <label
+            htmlFor="filter-ano"
+            className="block text-[11px] font-semibold tracking-wider text-[#20232A]/75 uppercase"
+          >
+            Ano
+          </label>
+          <select
+            id="filter-ano"
+            value={selectedAno}
+            onChange={(e) => setSelectedAno(e.target.value)}
+            className="mt-1.5 w-full border border-[#B4BAC4] bg-[#F5F5F5] px-2.5 py-2.5 text-sm font-medium text-[#101114] focus:border-[#101114] focus:outline-none"
+          >
+            <option value="todos">Todos</option>
+            {ANOS_DISPONIVEIS.map((ano) => (
+              <option key={ano} value={String(ano)}>
+                {ano}
+              </option>
+            ))}
+          </select>
         </div>
 
-        {/* Secondary Toolbar: Offers Toggle, Sort, Reset */}
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-zinc-100 pt-4">
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setOffersOnly(false)}
-              className={`px-3.5 py-2 text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
-                !offersOnly
-                  ? 'bg-zinc-950 text-white'
-                  : 'border border-zinc-200 bg-zinc-50 text-zinc-700 hover:border-zinc-400'
-              }`}
-            >
-              Todos os Veículos
-            </button>
-            <button
-              type="button"
-              onClick={() => setOffersOnly(true)}
-              className={`px-3.5 py-2 text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
-                offersOnly
-                  ? 'bg-zinc-950 text-white'
-                  : 'border border-zinc-200 bg-zinc-50 text-zinc-700 hover:border-zinc-400'
-              }`}
-            >
-              Condições Especiais
-            </button>
-            {hasActiveFilters && (
-              <button
-                type="button"
-                onClick={resetFilters}
-                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-zinc-600 transition-colors hover:text-zinc-950 whitespace-nowrap cursor-pointer"
-              >
-                <RotateCcw className="h-3.5 w-3.5" />
-                Limpar Filtros
-              </button>
-            )}
-          </div>
+        <div>
+          <label
+            htmlFor="filter-km"
+            className="block text-[11px] font-semibold tracking-wider text-[#20232A]/75 uppercase"
+          >
+            Quilometragem
+          </label>
+          <select
+            id="filter-km"
+            value={maxKm}
+            onChange={(e) => setMaxKm(e.target.value)}
+            className="mt-1.5 w-full border border-[#B4BAC4] bg-[#F5F5F5] px-2.5 py-2.5 text-sm font-medium text-[#101114] focus:border-[#101114] focus:outline-none"
+          >
+            <option value="todas">Todas</option>
+            <option value="0">0 km</option>
+            <option value="2000">Até 2 mil km</option>
+            <option value="5000">Até 5 mil km</option>
+            <option value="10000">Até 10 mil km</option>
+          </select>
+        </div>
+      </div>
 
-          <div className="flex items-center gap-2.5">
-            <label htmlFor="filter-sort" className="text-xs text-zinc-500 whitespace-nowrap">
-              Ordenar por
-            </label>
-            <select
-              id="filter-sort"
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value as SortOption)}
-              className="border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-zinc-950 focus:border-zinc-950 focus:outline-none"
-            >
-              <option value="destaque">Destaques</option>
-              <option value="menor-preco">Menor preço</option>
-              <option value="maior-preco">Maior preço</option>
-              <option value="mais-novo">Ano mais recente</option>
-              <option value="mais-antigo">Ano mais antigo</option>
-              <option value="menor-km">Menor quilometragem</option>
-            </select>
+      {/* Propulsão & Blindagem */}
+      <div className="grid grid-cols-2 gap-3">
+        <div>
+          <label
+            htmlFor="filter-fuel"
+            className="block text-[11px] font-semibold tracking-wider text-[#20232A]/75 uppercase"
+          >
+            Propulsão
+          </label>
+          <select
+            id="filter-fuel"
+            value={selectedFuel}
+            onChange={(e) => setSelectedFuel(e.target.value as 'todos' | FuelFilterType)}
+            className="mt-1.5 w-full border border-[#B4BAC4] bg-[#F5F5F5] px-2.5 py-2.5 text-sm font-medium text-[#101114] focus:border-[#101114] focus:outline-none"
+          >
+            <option value="todos">Todas</option>
+            <option value="Gasolina">Gasolina</option>
+            <option value="Híbrido">Híbrido</option>
+            <option value="Elétrico">Elétrico</option>
+          </select>
+        </div>
+
+        <div>
+          <label
+            htmlFor="filter-armor"
+            className="block text-[11px] font-semibold tracking-wider text-[#20232A]/75 uppercase"
+          >
+            Blindagem
+          </label>
+          <select
+            id="filter-armor"
+            value={selectedArmor}
+            onChange={(e) => setSelectedArmor(e.target.value as ArmorFilter)}
+            className="mt-1.5 w-full border border-[#B4BAC4] bg-[#F5F5F5] px-2.5 py-2.5 text-sm font-medium text-[#101114] focus:border-[#101114] focus:outline-none"
+          >
+            <option value="todos">Indiferente</option>
+            <option value="blindado">Blindado III-A</option>
+            <option value="sem-blindagem">Sem blindagem</option>
+          </select>
+        </div>
+      </div>
+
+      {/* Price Slider */}
+      <div>
+        <div className="flex items-baseline justify-between text-xs">
+          <label
+            htmlFor="filter-preco"
+            className="text-[11px] font-semibold tracking-wider text-[#20232A]/75 uppercase"
+          >
+            Preço máximo
+          </label>
+          <span className="font-condensed text-base font-bold text-[#101114]">
+            {maxPrice >= MAX_PRICE_CEILING ? 'Sem limite' : formatBRL(maxPrice)}
+          </span>
+        </div>
+        <input
+          id="filter-preco"
+          type="range"
+          min={800000}
+          max={MAX_PRICE_CEILING}
+          step={250000}
+          value={maxPrice}
+          onChange={(e) => setMaxPrice(Number(e.target.value))}
+          className="perf-range mt-3 w-full"
+        />
+      </div>
+
+      {/* Offers Toggle */}
+      <div className="grid grid-cols-2 gap-2 border-t border-[#F5F5F5] pt-4">
+        <button
+          type="button"
+          onClick={() => setOffersOnly(false)}
+          className={`py-2 text-xs font-semibold transition-colors cursor-pointer ${
+            !offersOnly
+              ? 'bg-[#101114] text-[#C5F542]'
+              : 'border border-[#B4BAC4]/60 bg-[#F5F5F5] text-[#101114]'
+          }`}
+        >
+          Todo Acervo
+        </button>
+        <button
+          type="button"
+          onClick={() => setOffersOnly(true)}
+          className={`py-2 text-xs font-semibold transition-colors cursor-pointer ${
+            offersOnly
+              ? 'bg-[#101114] text-[#C5F542]'
+              : 'border border-[#B4BAC4]/60 bg-[#F5F5F5] text-[#101114]'
+          }`}
+        >
+          Em Oferta
+        </button>
+      </div>
+
+      {hasActiveFilters && (
+        <button
+          type="button"
+          onClick={resetFilters}
+          className="flex w-full items-center justify-center gap-2 border border-[#101114] py-2.5 text-xs font-semibold tracking-wider text-[#101114] uppercase transition-colors hover:bg-[#101114] hover:text-[#C5F542] cursor-pointer"
+        >
+          <RotateCcw className="h-3.5 w-3.5" />
+          Limpar todos os filtros
+        </button>
+      )}
+    </div>
+  );
+
+  return (
+    <div className="bg-[#F5F5F5] text-[#101114]">
+      {/* Dark Architectural Header Strip */}
+      <section className="bg-[#101114] text-[#F5F5F5]">
+        <div className="mx-auto max-w-[1440px] px-4 py-12 sm:px-8 lg:py-16">
+          <p className="text-xs font-semibold tracking-[0.22em] text-[#C5F542] uppercase">
+            Vitrine Automotiva · Pronta Entrega & Curadoria
+          </p>
+          <div className="mt-3 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+            <div>
+              <h1 className="font-display text-4xl font-bold tracking-tight text-[#F5F5F5] sm:text-6xl">
+                Catálogo de Veículos
+              </h1>
+              <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#B4BAC4]">
+                Explore os {VEHICLES.length} modelos do acervo entre exemplares à pronta entrega e unidades demonstrativas de vitrine (valores, quilometragem e disponibilidade exibidos para fins ilustrativos).
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-4">
+              {compareCount > 0 && (
+                <button
+                  type="button"
+                  onClick={() => onNavigate({page: 'compare'})}
+                  className="inline-flex items-center gap-2 bg-[#C5F542] px-4 py-2.5 text-xs font-bold tracking-wider text-[#101114] uppercase cursor-pointer"
+                >
+                  <Scale className="h-3.5 w-3.5" />
+                  Comparar ({compareCount}/3)
+                </button>
+              )}
+              <div className="border-l border-[#20232A] pl-4">
+                <span className="font-condensed text-3xl font-bold text-[#F5F5F5]">
+                  {filteredVehicles.length}
+                </span>
+                <span className="ml-1.5 text-xs text-[#B4BAC4]">
+                  de {VEHICLES.length} veículos
+                </span>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Catalog Grid or Empty State */}
-      {filteredVehicles.length > 0 ? (
-        <>
-          <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-8">
-            {visibleVehicles.map((vehicle) => (
-              <VehicleCard
-                key={vehicle.id}
-                vehicle={vehicle}
-                onSelect={(slug) => onNavigate({page: 'vehicle', slug})}
-                isFavorite={isFavorite(vehicle.id)}
-                onToggleFavorite={onToggleFavorite}
-                isCompared={isCompared(vehicle.id)}
-                onToggleCompare={onToggleCompare}
-              />
-            ))}
+      {/* Main Split Vitrine: Sidebar + Grid/List */}
+      <div className="mx-auto max-w-[1440px] px-4 py-10 sm:px-8 lg:py-14">
+        {/* Top Mobile Filter Trigger + Sort & View Switcher Toolbar */}
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-[#B4BAC4]/45 pb-4">
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setMobileFiltersOpen((prev) => !prev)}
+              aria-expanded={mobileFiltersOpen}
+              className="inline-flex items-center gap-2 border border-[#101114] bg-white px-4 py-2.5 text-xs font-bold tracking-wider text-[#101114] uppercase lg:hidden cursor-pointer"
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5" />
+              {mobileFiltersOpen ? 'Ocultar Filtros' : 'Expandir Filtros'}
+            </button>
+            <p className="hidden text-xs font-medium text-[#20232A]/75 sm:block">
+              Exibindo <strong className="text-[#101114]">{visibleVehicles.length}</strong> de{' '}
+              <strong className="text-[#101114]">{filteredVehicles.length}</strong> resultados
+            </p>
           </div>
 
-          {hasMoreVehicles && (
-            <div className="mt-10 flex flex-col items-center gap-3 border-t border-zinc-200 pt-8">
-              <p className="text-xs text-zinc-500 tabular-nums">
-                Exibindo {visibleVehicles.length} de {filteredVehicles.length} veículos selecionados
-              </p>
+          <div className="flex items-center gap-3">
+            {/* View Mode Toggle: Grade vs Lista */}
+            <div className="flex items-center border border-[#B4BAC4]/60 bg-white">
               <button
                 type="button"
-                onClick={() => setVisibleCount((prev) => prev + PAGE_BATCH_SIZE)}
-                className="border border-zinc-950 bg-white px-7 py-3 text-xs font-medium text-zinc-950 transition-colors hover:bg-zinc-950 hover:text-white cursor-pointer"
+                onClick={() => setViewMode('grid')}
+                aria-label="Visualização em grade"
+                className={`flex h-9 w-10 items-center justify-center transition-colors cursor-pointer ${
+                  viewMode === 'grid'
+                    ? 'bg-[#101114] text-[#C5F542]'
+                    : 'text-[#20232A] hover:bg-[#F5F5F5]'
+                }`}
               >
-                Carregar mais veículos ({Math.min(PAGE_BATCH_SIZE, filteredVehicles.length - visibleCount)})
+                <LayoutGrid className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode('list')}
+                aria-label="Visualização em lista"
+                className={`flex h-9 w-10 items-center justify-center transition-colors cursor-pointer ${
+                  viewMode === 'list'
+                    ? 'bg-[#101114] text-[#C5F542]'
+                    : 'text-[#20232A] hover:bg-[#F5F5F5]'
+                }`}
+              >
+                <List className="h-4 w-4" />
               </button>
             </div>
-          )}
-        </>
-      ) : (
-        <div className="mt-12 border border-zinc-200 bg-white px-6 py-16 text-center">
-          <p className="font-display text-2xl font-medium text-zinc-950">
-            Nenhum veículo encontrado para os filtros selecionados.
-          </p>
-          <p className="mt-2 text-sm text-zinc-600">
-            Amplie os critérios ou utilize nossa curadoria personalizada abaixo para buscar o modelo desejado.
-          </p>
-          <button
-            type="button"
-            onClick={resetFilters}
-            className="mt-6 bg-zinc-950 px-5 py-2.5 text-xs font-medium text-white transition-colors hover:bg-zinc-800 cursor-pointer"
-          >
-            Redefinir Filtros
-          </button>
-        </div>
-      )}
 
-      {/* Seção de Curadoria e Busca Personalizada */}
-      <CustomSearchSection onNavigate={onNavigate} />
+            <div className="flex items-center gap-2">
+              <label htmlFor="filter-sort" className="hidden text-xs font-medium text-[#20232A]/70 sm:inline">
+                Ordenar
+              </label>
+              <select
+                id="filter-sort"
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value as SortOption)}
+                className="border border-[#B4BAC4]/60 bg-white px-3 py-2 text-xs font-semibold text-[#101114] focus:border-[#101114] focus:outline-none"
+              >
+                <option value="destaque">Destaques</option>
+                <option value="menor-preco">Menor preço</option>
+                <option value="maior-preco">Maior preço</option>
+                <option value="mais-novo">Ano mais recente</option>
+                <option value="mais-antigo">Ano mais antigo</option>
+                <option value="menor-km">Menor quilometragem</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        {/* Expandable Mobile Filter Drawer */}
+        {mobileFiltersOpen && (
+          <div className="mb-8 border border-[#101114] bg-white p-5 lg:hidden">
+            <div className="mb-4 flex items-center justify-between border-b border-[#F5F5F5] pb-3">
+              <span className="font-display text-sm font-bold text-[#101114] uppercase">
+                Refinar Vitrine
+              </span>
+              <button
+                type="button"
+                onClick={() => setMobileFiltersOpen(false)}
+                aria-label="Fechar filtros"
+                className="p-1 text-[#101114]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            {filterSidebarContent}
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
+          {/* Desktop Sticky Sidebar */}
+          <aside
+            aria-label="Filtros laterais do catálogo"
+            className="hidden border border-[#B4BAC4]/50 bg-white p-6 lg:sticky lg:top-20 lg:col-span-3 lg:block"
+          >
+            <div className="mb-5 flex items-center justify-between border-b border-[#F5F5F5] pb-3">
+              <h2 className="font-display text-sm font-bold tracking-wider text-[#101114] uppercase">
+                Filtros Técnicos
+              </h2>
+              <span className="font-condensed text-base font-bold text-[#20232A]/70">
+                {filteredVehicles.length}
+              </span>
+            </div>
+            {filterSidebarContent}
+          </aside>
+
+          {/* Right Vehicle Showcase */}
+          <div className="lg:col-span-9">
+            {filteredVehicles.length > 0 ? (
+              <>
+                <div
+                  className={
+                    viewMode === 'grid'
+                      ? 'grid grid-cols-1 gap-6 md:grid-cols-2'
+                      : 'flex flex-col gap-5'
+                  }
+                >
+                  {visibleVehicles.map((vehicle) => (
+                    <VehicleCard
+                      key={vehicle.id}
+                      vehicle={vehicle}
+                      layout={viewMode}
+                      onSelect={(slug) => onNavigate({page: 'vehicle', slug})}
+                      isFavorite={isFavorite(vehicle.id)}
+                      onToggleFavorite={onToggleFavorite}
+                      isCompared={isCompared(vehicle.id)}
+                      onToggleCompare={onToggleCompare}
+                    />
+                  ))}
+                </div>
+
+                {hasMoreVehicles && (
+                  <div className="mt-10 flex flex-col items-center gap-3 border-t border-[#B4BAC4]/45 pt-8">
+                    <p className="text-xs font-medium text-[#20232A]/75">
+                      Exibindo {visibleVehicles.length} de {filteredVehicles.length} veículos correspondentes
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setVisibleCount((prev) => prev + PAGE_BATCH_SIZE)}
+                      className="bg-[#101114] px-8 py-3.5 text-xs font-bold tracking-wider text-[#C5F542] uppercase transition-colors hover:bg-[#20232A] cursor-pointer"
+                    >
+                      Carregar mais veículos ({Math.min(PAGE_BATCH_SIZE, filteredVehicles.length - visibleCount)})
+                    </button>
+                  </div>
+                )}
+              </>
+            ) : (
+              <div className="border border-[#B4BAC4]/50 bg-white px-6 py-20 text-center">
+                <p className="font-display text-2xl font-bold text-[#101114]">
+                  Nenhum veículo encontrado para essa combinação.
+                </p>
+                <p className="mt-2 text-sm text-[#20232A]/75">
+                  Amplie os critérios laterais ou acione nossa curadoria personalizada abaixo.
+                </p>
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  className="mt-6 bg-[#101114] px-6 py-3 text-xs font-bold tracking-wider text-[#C5F542] uppercase cursor-pointer"
+                >
+                  Redefinir Filtros
+                </button>
+              </div>
+            )}
+
+            <CustomSearchSection onNavigate={onNavigate} />
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

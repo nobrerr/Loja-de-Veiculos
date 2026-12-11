@@ -75,27 +75,26 @@ export function FinancingSimulator({preselectedVehicle, compact = false}: Financ
   );
 
   return (
-    <div className="border border-zinc-200 bg-white">
+    <div className="border border-[#B4BAC4]/50 bg-white">
       <div className="grid grid-cols-1 lg:grid-cols-12">
         {/* Left Controls */}
-        <div className="p-6 sm:p-8 lg:col-span-7">
-          <div className="flex items-center gap-2.5 text-zinc-950">
-            <Calculator className="h-4 w-4 text-zinc-700" />
-            <h3 className="font-display text-xl font-semibold tracking-tight">
+        <div className="p-6 sm:p-10 lg:col-span-7">
+          <div className="flex items-center gap-2.5 text-[#101114]">
+            <Calculator className="h-4 w-4 text-[#20232A]" />
+            <h3 className="font-display text-2xl font-bold tracking-tight">
               Simulador de Financiamento
             </h3>
           </div>
-          <p className="mt-1.5 text-sm text-zinc-600">
+          <p className="mt-1.5 text-sm text-[#20232A]/75">
             Ajuste entrada, prazo e perfil de crédito para estimar parcelas mensais em tempo real.
           </p>
 
-          <div className="mt-6 space-y-6">
-            {/* Vehicle Selection (hidden if locked to compact PDP or allow switching) */}
+          <div className="mt-7 space-y-6">
             {!preselectedVehicle ? (
               <div>
                 <label
                   htmlFor="sim-vehicle"
-                  className="block text-xs font-medium tracking-wider text-zinc-600 uppercase"
+                  className="block text-xs font-semibold tracking-wider text-[#20232A]/80 uppercase"
                 >
                   Veículo de referência
                 </label>
@@ -108,7 +107,7 @@ export function FinancingSimulator({preselectedVehicle, compact = false}: Financ
                     const found = VEHICLES.find((v) => v.slug === val);
                     if (found) setCustomValue(found.preco);
                   }}
-                  className="mt-2 w-full border border-zinc-300 bg-white px-3.5 py-2.5 text-sm text-zinc-950 focus:border-zinc-950 focus:outline-none"
+                  className="mt-2 w-full border border-[#B4BAC4] bg-[#F5F5F5] px-3.5 py-3 text-sm font-medium text-[#101114] focus:border-[#101114] focus:outline-none"
                 >
                   {VEHICLES.map((v) => (
                     <option key={v.id} value={v.slug}>
@@ -119,13 +118,13 @@ export function FinancingSimulator({preselectedVehicle, compact = false}: Financ
                 </select>
               </div>
             ) : (
-              <div className="flex items-center justify-between border-b border-zinc-100 pb-4">
-                <span className="text-xs font-medium tracking-wider text-zinc-500 uppercase">
+              <div className="flex items-center justify-between border-b border-[#F5F5F5] pb-4">
+                <span className="text-xs font-semibold tracking-wider text-[#20232A]/65 uppercase">
                   Veículo selecionado
                 </span>
-                <span className="text-sm font-semibold text-zinc-950">
+                <span className="text-sm font-bold text-[#101114]">
                   {preselectedVehicle.marca} {preselectedVehicle.modelo} ·{' '}
-                  <span className="font-mono tabular-nums">
+                  <span className="font-condensed text-lg">
                     {formatBRL(preselectedVehicle.preco)}
                   </span>
                 </span>
@@ -135,10 +134,13 @@ export function FinancingSimulator({preselectedVehicle, compact = false}: Financ
             {selectedSlug === 'custom' && !preselectedVehicle && (
               <div>
                 <div className="flex items-center justify-between text-xs">
-                  <label htmlFor="sim-custom-value" className="font-medium tracking-wider text-zinc-600 uppercase">
+                  <label
+                    htmlFor="sim-custom-value"
+                    className="font-semibold tracking-wider text-[#20232A]/80 uppercase"
+                  >
                     Valor do veículo
                   </label>
-                  <span className="font-mono text-sm font-medium text-zinc-950 tabular-nums">
+                  <span className="font-condensed text-xl font-bold text-[#101114]">
                     {formatBRL(customValue)}
                   </span>
                 </div>
@@ -150,9 +152,9 @@ export function FinancingSimulator({preselectedVehicle, compact = false}: Financ
                   step={50000}
                   value={customValue}
                   onChange={(e) => setCustomValue(Number(e.target.value))}
-                  className="monolith-range mt-3 w-full"
+                  className="perf-range mt-3 w-full"
                 />
-                <div className="mt-1.5 flex justify-between font-mono text-[11px] text-zinc-400 tabular-nums">
+                <div className="mt-1.5 flex justify-between font-condensed text-xs text-[#20232A]/60">
                   <span>R$ 250 mil</span>
                   <span>R$ 8,5 mi</span>
                 </div>
@@ -161,14 +163,14 @@ export function FinancingSimulator({preselectedVehicle, compact = false}: Financ
 
             {/* Down Payment */}
             <div>
-              <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <label
                   htmlFor="sim-entrada"
-                  className="text-xs font-medium tracking-wider text-zinc-600 uppercase"
+                  className="text-xs font-semibold tracking-wider text-[#20232A]/80 uppercase"
                 >
                   Valor de entrada ({entradaPercent}%)
                 </label>
-                <span className="font-mono text-sm font-semibold text-zinc-950 tabular-nums">
+                <span className="font-condensed text-2xl font-bold text-[#101114]">
                   {formatBRL(valorEntrada)}
                 </span>
               </div>
@@ -180,7 +182,7 @@ export function FinancingSimulator({preselectedVehicle, compact = false}: Financ
                 step={5}
                 value={entradaPercent}
                 onChange={(e) => setEntradaPercent(Number(e.target.value))}
-                className="monolith-range mt-3 w-full"
+                className="perf-range mt-3 w-full"
               />
               <div className="mt-3 flex flex-wrap gap-2">
                 {[20, 30, 40, 50, 60].map((pct) => (
@@ -188,10 +190,10 @@ export function FinancingSimulator({preselectedVehicle, compact = false}: Financ
                     key={pct}
                     type="button"
                     onClick={() => setEntradaPercent(pct)}
-                    className={`px-3 py-1.5 font-mono text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
+                    className={`px-3.5 py-2 font-condensed text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer ${
                       entradaPercent === pct
-                        ? 'bg-zinc-950 text-white'
-                        : 'border border-zinc-200 bg-zinc-50 text-zinc-700 hover:border-zinc-400'
+                        ? 'bg-[#101114] text-[#C5F542]'
+                        : 'border border-[#B4BAC4]/60 bg-[#F5F5F5] text-[#101114] hover:border-[#101114]'
                     }`}
                   >
                     {pct}%
@@ -202,7 +204,7 @@ export function FinancingSimulator({preselectedVehicle, compact = false}: Financ
 
             {/* Term */}
             <div>
-              <span className="block text-xs font-medium tracking-wider text-zinc-600 uppercase">
+              <span className="block text-xs font-semibold tracking-wider text-[#20232A]/80 uppercase">
                 Prazo de pagamento
               </span>
               <div className="mt-2 grid grid-cols-5 gap-2">
@@ -211,10 +213,10 @@ export function FinancingSimulator({preselectedVehicle, compact = false}: Financ
                     key={meses}
                     type="button"
                     onClick={() => setPrazo(meses)}
-                    className={`py-2.5 font-mono text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
+                    className={`py-2.5 font-condensed text-base font-semibold transition-colors whitespace-nowrap cursor-pointer ${
                       prazo === meses
-                        ? 'bg-zinc-950 text-white'
-                        : 'border border-zinc-200 bg-zinc-50 text-zinc-700 hover:border-zinc-400'
+                        ? 'bg-[#101114] text-[#C5F542]'
+                        : 'border border-[#B4BAC4]/60 bg-[#F5F5F5] text-[#101114] hover:border-[#101114]'
                     }`}
                   >
                     {meses}x
@@ -226,7 +228,7 @@ export function FinancingSimulator({preselectedVehicle, compact = false}: Financ
             {/* Rate Profile */}
             {!compact && (
               <div>
-                <span className="block text-xs font-medium tracking-wider text-zinc-600 uppercase">
+                <span className="block text-xs font-semibold tracking-wider text-[#20232A]/80 uppercase">
                   Perfil de taxa estimada
                 </span>
                 <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">
@@ -235,16 +237,16 @@ export function FinancingSimulator({preselectedVehicle, compact = false}: Financ
                       key={item.id}
                       type="button"
                       onClick={() => setPerfilId(item.id)}
-                      className={`flex flex-col items-start border p-3 text-left transition-colors cursor-pointer ${
+                      className={`flex flex-col items-start border p-3.5 text-left transition-colors cursor-pointer ${
                         perfilId === item.id
-                          ? 'border-zinc-950 bg-zinc-950 text-white'
-                          : 'border-zinc-200 bg-zinc-50 text-zinc-800 hover:border-zinc-400'
+                          ? 'border-[#101114] bg-[#101114] text-[#F5F5F5]'
+                          : 'border-[#B4BAC4]/60 bg-[#F5F5F5] text-[#101114] hover:border-[#101114]'
                       }`}
                     >
-                      <span className="text-xs font-medium">{item.label}</span>
+                      <span className="text-xs font-semibold">{item.label}</span>
                       <span
-                        className={`mt-0.5 font-mono text-xs tabular-nums ${
-                          perfilId === item.id ? 'text-zinc-300' : 'text-zinc-500'
+                        className={`mt-0.5 font-condensed text-base font-semibold ${
+                          perfilId === item.id ? 'text-[#C5F542]' : 'text-[#20232A]/70'
                         }`}
                       >
                         {item.detalhe}
@@ -258,81 +260,81 @@ export function FinancingSimulator({preselectedVehicle, compact = false}: Financ
         </div>
 
         {/* Right Output Summary */}
-        <div className="flex flex-col justify-between bg-zinc-950 p-6 text-white sm:p-8 lg:col-span-5">
+        <div className="flex flex-col justify-between bg-[#101114] p-6 text-[#F5F5F5] sm:p-10 lg:col-span-5">
           <div>
-            <p className="text-xs font-medium tracking-widest text-zinc-400 uppercase">
+            <p className="text-xs font-semibold tracking-[0.18em] text-[#C5F542] uppercase">
               Parcela Mensal Estimada ({prazo}x)
             </p>
-            <p className="mt-2 font-mono text-3xl font-semibold tracking-tight text-white tabular-nums sm:text-4xl">
+            <p className="mt-2 font-condensed text-5xl font-bold tracking-tight text-[#F5F5F5] sm:text-6xl">
               {formatBRLDetailed(resultado.valorParcela)}
             </p>
-            <p className="mt-1 text-xs text-zinc-400">
+            <p className="mt-1.5 text-xs text-[#B4BAC4]">
               Taxa nominal de {perfil.taxaMensal.toFixed(2).replace('.', ',')}% a.m. · Tabela Price
             </p>
 
             {/* Proportional Breakdown Bar */}
-            <div className="mt-6">
-              <div className="flex h-2 w-full overflow-hidden bg-zinc-800">
+            <div className="mt-7">
+              <div className="flex h-2 w-full overflow-hidden bg-[#20232A]">
                 <div
                   style={{width: `${pctEntrada}%`}}
-                  className="bg-white transition-all duration-300"
+                  className="bg-[#C5F542] transition-all duration-300"
                   title="Entrada"
                 />
                 <div
                   style={{width: `${pctPrincipal}%`}}
-                  className="bg-zinc-500 transition-all duration-300"
+                  className="bg-[#F5F5F5] transition-all duration-300"
                   title="Valor financiado"
                 />
                 <div
                   style={{width: `${pctJuros}%`}}
-                  className="bg-zinc-700 transition-all duration-300"
+                  className="bg-[#B4BAC4]/45 transition-all duration-300"
                   title="Juros estimados"
                 />
               </div>
-              <div className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-zinc-400">
+              <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[11px] text-[#B4BAC4]">
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="h-2 w-2 bg-white" />
+                  <span className="h-2 w-2 bg-[#C5F542]" />
                   Entrada
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="h-2 w-2 bg-zinc-500" />
+                  <span className="h-2 w-2 bg-[#F5F5F5]" />
                   Financiado
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="h-2 w-2 bg-zinc-700" />
+                  <span className="h-2 w-2 bg-[#B4BAC4]/45" />
                   Juros estimados
                 </span>
               </div>
             </div>
 
-            <dl className="mt-6 space-y-3 border-t border-zinc-800 pt-5 text-sm">
+            <dl className="mt-7 space-y-3 border-t border-[#20232A] pt-6 text-sm">
               <div className="flex items-center justify-between">
-                <dt className="text-zinc-400">Valor do veículo</dt>
-                <dd className="font-mono text-zinc-100 tabular-nums">
+                <dt className="text-[#B4BAC4]">Valor do veículo</dt>
+                <dd className="font-condensed text-lg font-semibold text-[#F5F5F5]">
                   {formatBRL(valorVeiculo)}
                 </dd>
               </div>
               <div className="flex items-center justify-between">
-                <dt className="text-zinc-400">Entrada ({entradaPercent}%)</dt>
-                <dd className="font-mono text-zinc-100 tabular-nums">
+                <dt className="text-[#B4BAC4]">Entrada ({entradaPercent}%)</dt>
+                <dd className="font-condensed text-lg font-semibold text-[#C5F542]">
                   {formatBRL(valorEntrada)}
                 </dd>
               </div>
               <div className="flex items-center justify-between">
-                <dt className="text-zinc-400">Saldo a financiar</dt>
-                <dd className="font-mono text-zinc-100 tabular-nums">
+                <dt className="text-[#B4BAC4]">Saldo a financiar</dt>
+                <dd className="font-condensed text-lg font-semibold text-[#F5F5F5]">
                   {formatBRL(resultado.valorFinanciado)}
                 </dd>
               </div>
               <div className="flex items-center justify-between">
-                <dt className="text-zinc-400">CET anual aproximado</dt>
-                <dd className="font-mono text-zinc-100 tabular-nums">
+                <dt className="text-[#B4BAC4]">CET anual aproximado</dt>
+                <dd className="font-condensed text-lg font-semibold text-[#F5F5F5]">
                   {resultado.cetAnualEstimado.toFixed(2).replace('.', ',')}% a.a.
                 </dd>
               </div>
-              <div className="flex items-center justify-between border-t border-zinc-800 pt-3">
-                <dt className="font-medium text-zinc-200">Total estimado a prazo</dt>
-                <dd className="font-mono font-semibold text-white tabular-nums">
+              <div className="flex items-center justify-between border-t border-[#20232A] pt-3">
+                <dt className="font-semibold text-[#F5F5F5]">Total estimado a prazo</dt>
+                <dd className="font-condensed text-2xl font-bold text-[#F5F5F5]">
                   {formatBRL(resultado.totalPago)}
                 </dd>
               </div>
@@ -344,12 +346,12 @@ export function FinancingSimulator({preselectedVehicle, compact = false}: Financ
               href={whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex w-full items-center justify-center gap-2 bg-white px-5 py-3.5 text-sm font-medium text-zinc-950 transition-colors hover:bg-zinc-200 whitespace-nowrap"
+              className="flex w-full items-center justify-center gap-2 bg-[#C5F542] px-5 py-3.5 text-xs font-bold tracking-wider text-[#101114] uppercase transition-colors hover:bg-[#d7fb6d] whitespace-nowrap"
             >
               <MessageCircle className="h-4 w-4" />
               Enviar Simulação no WhatsApp
             </a>
-            <p className="mt-3 text-[11px] leading-relaxed text-zinc-500">
+            <p className="mt-3 text-[11px] leading-relaxed text-[#B4BAC4]/80">
               Valores meramente estimativos para demonstração. Sujeito à análise cadastral e aprovação bancária.
             </p>
           </div>

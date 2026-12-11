@@ -14,6 +14,7 @@ import {CurationPage} from './pages/CurationPage';
 import {FinancingPage} from './pages/FinancingPage';
 import {GaragePage} from './pages/GaragePage';
 import {HomePage} from './pages/HomePage';
+import {NewsPage} from './pages/NewsPage';
 import {SellVehiclePage} from './pages/SellVehiclePage';
 import {VehicleDetailPage} from './pages/VehicleDetailPage';
 import {AppRoute, parseRouteFromPath, routeTitle, routeToPath} from './types/navigation';
@@ -60,9 +61,7 @@ export default function App() {
       window.history.pushState({}, '', targetPath);
     }
     setRoute(nextRoute);
-    if (!(nextRoute.page === 'about' && nextRoute.section === 'contato')) {
-      window.scrollTo({top: 0, behavior: 'smooth'});
-    }
+    window.scrollTo({top: 0, behavior: 'smooth'});
   }, []);
 
   const activeVehicle =
@@ -80,7 +79,7 @@ export default function App() {
           : route.page;
 
   return (
-    <div className="flex min-h-screen flex-col bg-zinc-50 text-zinc-950">
+    <div className="flex min-h-screen flex-col bg-[#101114] text-[#F5F5F5]">
       <Header
         currentRoute={route}
         favoriteCount={favoriteIds.length}
@@ -139,6 +138,7 @@ export default function App() {
                 onNavigate={navigate}
               />
             )}
+            {route.page === 'news' && <NewsPage onNavigate={navigate} />}
             {route.page === 'sell' && <SellVehiclePage />}
             {route.page === 'garage' && (
               <GaragePage
@@ -173,14 +173,15 @@ export default function App() {
       {compareNotice && (
         <div
           role="status"
-          className="fixed bottom-18 left-4 z-40 flex items-center gap-3 border border-zinc-700 bg-zinc-950 px-4 py-2.5 text-xs text-white shadow-lg sm:left-6"
+          className="fixed bottom-18 left-4 z-40 flex items-center gap-3 border border-[#20232A] bg-[#101114] px-4 py-2.5 text-xs text-[#F5F5F5] shadow-lg sm:left-6"
         >
+          <span className="h-1.5 w-1.5 bg-[#C5F542]" />
           <span>{compareNotice}</span>
           <button
             type="button"
             onClick={dismissCompareNotice}
             aria-label="Fechar aviso"
-            className="text-zinc-400 hover:text-white cursor-pointer"
+            className="text-[#B4BAC4] hover:text-[#F5F5F5] cursor-pointer"
           >
             <X className="h-3.5 w-3.5" />
           </button>
@@ -193,10 +194,13 @@ export default function App() {
           <button
             type="button"
             onClick={() => navigate({page: 'compare'})}
-            className="inline-flex h-11 items-center gap-2.5 border border-zinc-700 bg-zinc-950 px-4 text-xs font-medium text-white shadow-lg transition-all duration-200 hover:-translate-y-0.5 hover:border-zinc-400 whitespace-nowrap cursor-pointer"
+            className="inline-flex h-11 items-center gap-2.5 border border-[#20232A] bg-[#101114] px-4 text-xs font-semibold tracking-wider text-[#F5F5F5] uppercase shadow-lg transition-all duration-200 hover:-translate-y-0.5 hover:border-[#C5F542] whitespace-nowrap cursor-pointer"
           >
-            <Scale className="h-4 w-4 text-zinc-300" />
-            <span>Comparar ({compareIds.length}/3)</span>
+            <Scale className="h-4 w-4 text-[#C5F542]" />
+            <span>Comparar</span>
+            <span className="font-condensed text-sm text-[#C5F542] tabular-nums">
+              ({compareIds.length}/3)
+            </span>
           </button>
         </div>
       )}

@@ -22,6 +22,7 @@ export type AppRoute =
   | {page: 'garage'}
   | {page: 'compare'}
   | {page: 'financing'}
+  | {page: 'news'}
   | {page: 'about'; section?: 'sobre' | 'contato'};
 
 export function parseRouteFromPath(pathname: string): AppRoute {
@@ -35,6 +36,7 @@ export function parseRouteFromPath(pathname: string): AppRoute {
   if (clean === '/minha-garagem') return {page: 'garage'};
   if (clean === '/comparador') return {page: 'compare'};
   if (clean === '/financiamento') return {page: 'financing'};
+  if (clean === '/novidades') return {page: 'news'};
   if (clean === '/sobre') return {page: 'about', section: 'sobre'};
   if (clean === '/contato') return {page: 'about', section: 'contato'};
   if (clean.startsWith('/veiculo/')) {
@@ -64,6 +66,8 @@ export function routeToPath(route: AppRoute): string {
       return '/comparador';
     case 'financing':
       return '/financiamento';
+    case 'news':
+      return '/novidades';
     case 'about':
       return route.section === 'contato' ? '/contato' : '/sobre';
   }
@@ -72,15 +76,15 @@ export function routeToPath(route: AppRoute): string {
 export function routeTitle(route: AppRoute): string {
   switch (route.page) {
     case 'home':
-      return 'Vértice Motors — Multimarcas de Luxo & Curadoria Exclusiva';
+      return 'Vértice Motors — Modern Performance & Curadoria Automotiva';
     case 'catalog':
       return 'Catálogo de Veículos — Vértice Motors';
     case 'vehicle':
       return 'Detalhes do Veículo — Vértice Motors';
     case 'curation':
-      return 'Curadoria Automotiva Personalizada — Vértice Motors';
+      return 'Busca Personalizada & Curadoria — Vértice Motors';
     case 'consultant':
-      return 'Consultor Automotivo Inteligente — Vértice Motors';
+      return 'Descubra o seu estilo automotivo — Vértice Motors';
     case 'sell':
       return 'Venda seu Veículo — Vértice Motors';
     case 'garage':
@@ -89,6 +93,8 @@ export function routeTitle(route: AppRoute): string {
       return 'Comparador de Veículos — Vértice Motors';
     case 'financing':
       return 'Simulador de Financiamento — Vértice Motors';
+    case 'news':
+      return 'Novidades e Lançamentos — Vértice Motors';
     case 'about':
       return route.section === 'contato'
         ? 'Contato & Atendimento Exclusivo — Vértice Motors'
