@@ -1,43 +1,26 @@
-# Vértice Motors — Concessionária Boutique de Alto Padrão
+# Vértice Motors — Plataforma Automotiva de Alto Padrão
 
-Aplicação web moderna e responsiva para loja de veículos de alto padrão, desenvolvida em **React**, **TypeScript**, **Tailwind CSS v4** e **Vite**, com estética minimalista monocromática (preto, branco e cinza) e valores formatados em reais (BRL).
+Plataforma digital demonstrativa desenvolvida em **React**, **TypeScript**, **Tailwind CSS v4** e **Vite**, inspirada nas referências visuais de Porsche, Ferrari, Bentley, Aston Martin e Rolls-Royce, com paleta em preto, branco, cinza grafite e detalhes em dourado champagne.
 
 ## Funcionalidades
 
-- **Página Inicial**: Banner principal com veículo destaque, pilares de curadoria, seleção de veículos em oferta e seção institucional.
-- **Catálogo de Veículos**: Filtros combinados por busca, marca, modelo dinâmico, ano, faixa de preço, filtro rápido de ofertas e ordenação.
-- **Página Individual do Veículo**: Galeria interativa (vista principal, detalhes de óptica/rodas, edição P&B e planta dimensional técnica em SVG), lightbox ampliado, ficha técnica completa, lista de opcionais, agendamento de visita e simulador integrado.
-- **Simulador de Financiamento**: Cálculo estimado pela Tabela Price com controle de entrada (20% a 80%), prazos de 12x a 60x, perfis de taxa e envio direto da simulação para o WhatsApp.
-- **Contato e WhatsApp**: Página institucional com localização em São Paulo, formulário de contato interativo com protocolo e botão flutuante contextual de WhatsApp.
+- **Página Inicial**: Banner cinematográfico ("Extraordinário por natureza"), navegação por 6 categorias, veículos em destaque, seção de curadoria automotiva personalizada e novidades editoriais.
+- **Catálogo de Veículos**: Pesquisa inteligente e filtros por marca, modelo, categoria, preço, ano e quilometragem, ordenação por preço/ano/km, indicação de pronta entrega e botões rápidos para favoritos e comparador.
+- **Página Individual do Veículo**: Galeria interativa com ampliação e diagrama dimensional SVG, especificações organizadas, compartilhamento, favoritos, comparador, simulador integrado e veículos semelhantes.
+- **Minha Garagem**: Área de favoritos persistida localmente no navegador (`localStorage`), sem necessidade de cadastro.
+- **Comparador de Veículos**: Comparação técnica lado a lado de até 3 automóveis simultaneamente.
+- **Consultor Automotivo ("Descubra seu próximo veículo")**: Fluxo interativo de 5 perguntas com recomendação inteligente do acervo ou direcionamento para busca personalizada no Google Forms.
+- **Curadoria Personalizada ("Seu desejo. Nossa curadoria.") & Venda seu Veículo**: Páginas dedicadas com atendimento sob medida e integração direta ao Google Forms oficial.
+- **SEO & Google Analytics 4**: Estrutura preparada com Schema.org (`AutoDealer`), OpenGraph e eventos GA4 configuráveis via variável `VITE_GA_MEASUREMENT_ID`.
 
-> **Nota**: Todos os veículos, valores, especificações e dados da empresa exibidos são fictícios para fins de demonstração.
+> **Aviso**: Este é um projeto demonstrativo. Todos os veículos, valores, especificações e dados de contato exibidos são ilustrativos.
 
-## Desenvolvimento Local
+## Desenvolvimento e Publicação na Vercel
 
 ```bash
 npm install
 npm run dev
-```
-
-Para gerar o build de produção:
-
-```bash
 npm run build
 ```
 
-## Publicação no GitHub e Vercel
-
-1. Envie o repositório para o GitHub:
-   ```bash
-   git init
-   git add .
-   git commit -m "feat: vértice motors showroom"
-   git branch -M main
-   git remote add origin https://github.com/SEU_USUARIO/vertice-motors.git
-   git push -u origin main
-   ```
-2. Na [Vercel](https://vercel.com), importe o repositório do GitHub:
-   - **Framework Preset**: `Vite`
-   - **Build Command**: `npm run build`
-   - **Output Directory**: `dist`
-3. O arquivo `vercel.json` já está configurado com rewrites para que todas as rotas SPA (`/catalogo`, `/veiculo/...`, `/financiamento`, `/sobre`, `/contato`) funcionem diretamente ao recarregar a página.
+O `package.json` mantém versões compatíveis entre `vite` e `esbuild` (`^0.27.3`), e o arquivo `vercel.json` garante o roteamento SPA em produção.

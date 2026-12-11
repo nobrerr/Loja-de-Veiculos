@@ -9,10 +9,28 @@ export function VehicleBlueprint({vehicle}: VehicleBlueprintProps) {
 
   const renderSilhouette = () => {
     switch (dimensoes.silhueta) {
+      case 'supercar':
+        return (
+          <path
+            d="M58 182 L90 182 C96 154 134 154 140 182 L334 182 C340 154 378 154 384 182 L416 182 C428 182 432 170 426 158 L408 142 C376 130 334 122 290 120 L244 100 C198 96 158 104 124 130 L72 146 C58 152 52 166 56 176 Z"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.75"
+          />
+        );
       case 'coupe':
         return (
           <path
             d="M75 182 L105 182 C110 156 146 156 151 182 L315 182 C320 156 356 156 361 182 L405 182 C416 182 422 172 418 162 L404 146 C380 132 345 126 305 122 L255 96 C215 90 168 95 135 118 L86 135 C72 142 66 158 70 174 Z"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.75"
+          />
+        );
+      case 'wagon':
+        return (
+          <path
+            d="M68 182 L98 182 C104 156 140 156 146 182 L322 182 C328 156 364 156 370 182 L412 182 C422 182 424 172 420 160 L410 124 C404 106 388 98 366 96 L204 94 C174 94 148 106 124 128 L78 142 C66 148 64 162 66 176 Z"
             fill="none"
             stroke="currentColor"
             strokeWidth="1.75"
@@ -63,20 +81,17 @@ export function VehicleBlueprint({vehicle}: VehicleBlueprintProps) {
           role="img"
           aria-label={`Diagrama dimensional de ${vehicle.marca} ${vehicle.modelo}`}
         >
-          {/* Subtle grid */}
           <line x1="40" y1="185" x2="450" y2="185" stroke="#3f3f46" strokeWidth="1" />
           <line x1="68" y1="60" x2="68" y2="205" stroke="#27272a" strokeDasharray="3 3" />
           <line x1="420" y1="60" x2="420" y2="205" stroke="#27272a" strokeDasharray="3 3" />
 
           {renderSilhouette()}
 
-          {/* Wheels */}
           <circle cx="128" cy="182" r="22" fill="none" stroke="currentColor" strokeWidth="1.5" />
           <circle cx="128" cy="182" r="10" fill="none" stroke="#71717a" strokeWidth="1" />
           <circle cx="338" cy="182" r="22" fill="none" stroke="currentColor" strokeWidth="1.5" />
           <circle cx="338" cy="182" r="10" fill="none" stroke="#71717a" strokeWidth="1" />
 
-          {/* Wheelbase dimension */}
           <line x1="128" y1="212" x2="338" y2="212" stroke="#a1a1aa" strokeWidth="1" />
           <line x1="128" y1="206" x2="128" y2="218" stroke="#a1a1aa" strokeWidth="1" />
           <line x1="338" y1="206" x2="338" y2="218" stroke="#a1a1aa" strokeWidth="1" />
@@ -91,7 +106,6 @@ export function VehicleBlueprint({vehicle}: VehicleBlueprintProps) {
             Entre-eixos {dimensoes.entreEixosMm} mm
           </text>
 
-          {/* Total length dimension */}
           <line x1="68" y1="54" x2="420" y2="54" stroke="#71717a" strokeWidth="1" />
           <text
             x="244"

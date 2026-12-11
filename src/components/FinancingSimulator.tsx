@@ -146,15 +146,15 @@ export function FinancingSimulator({preselectedVehicle, compact = false}: Financ
                   id="sim-custom-value"
                   type="range"
                   min={250000}
-                  max={3500000}
-                  step={10000}
+                  max={8500000}
+                  step={50000}
                   value={customValue}
                   onChange={(e) => setCustomValue(Number(e.target.value))}
                   className="monolith-range mt-3 w-full"
                 />
                 <div className="mt-1.5 flex justify-between font-mono text-[11px] text-zinc-400 tabular-nums">
                   <span>R$ 250 mil</span>
-                  <span>R$ 3,5 mi</span>
+                  <span>R$ 8,5 mi</span>
                 </div>
               </div>
             )}
